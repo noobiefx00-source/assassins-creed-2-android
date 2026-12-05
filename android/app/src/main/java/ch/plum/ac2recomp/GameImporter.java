@@ -33,6 +33,7 @@ import java.util.zip.ZipInputStream;
 final class GameImporter {
     /** AssassinsCreedIIGame.exe the code was recompiled from (PC Steam). */
     static final String EXE_SHA256 = "a4ba454b0e2a9190a42db631574b694cc0dbdcec750106c1b0364b70a6e4d17e";   // AssassinsCreedIIGame.exe, Steam
+    static final String GOG_EXE_SHA256 = "5e91a59ae3e086954426adaf9bc922df062c265d1be64e7f79e11df2b2412252";
     static final String MARKER = ".import-ok";
 
     interface Progress { void update(String file, long done, long total, long bytesPerSecond); }
@@ -259,7 +260,7 @@ final class GameImporter {
     private Result checkExe() throws IOException {
         File exe = new File(dest, "AssassinsCreedIIGame.exe");
         String h = sha256(exe);
-        if (!EXE_SHA256.equals(h)) {
+        if (!EXE_SHA256.equals(h) && !GOG_EXE_SHA256.equals(h)) {
             exe.delete();
             return new Result(false, S.f(R.string.imp_wrong_exe, EXE_SHA256.substring(0, 12), h.substring(0, 12)), 0, done);
         }
@@ -269,9 +270,10 @@ final class GameImporter {
     private Result finish(int n) throws IOException {
         if (!installed(dest)) return new Result(false, S.t(R.string.imp_incomplete), n, done);
         File exe = new File(dest, "AssassinsCreedIIGame.exe");
-        if (!EXE_SHA256.equals(sha256(exe))) return checkExe();
+        String h = sha256(exe);
+        if (!EXE_SHA256.equals(h) && !GOG_EXE_SHA256.equals(h)) return checkExe();
         try (FileOutputStream o = new FileOutputStream(new File(dest, MARKER))) {
-            o.write(("sha256=" + EXE_SHA256 + "\nfiles=" + n + "\nbytes=" + done + "\n").getBytes("UTF-8"));
+            o.write(("sha256=" + h + "\nfiles=" + n + "\nbytes=" + done + "\n").getBytes("UTF-8"));
         }
         return new Result(true, S.f(R.string.imp_done, n, done / 1e9), n, done);
     }

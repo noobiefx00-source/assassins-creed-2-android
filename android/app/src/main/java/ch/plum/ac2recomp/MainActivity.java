@@ -456,7 +456,9 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
             String d;
             try {
                 boolean marker = new File(g, GameImporter.MARKER).isFile();
-                boolean ok = marker || GameImporter.EXE_SHA256.equals(GameImporter.sha256(new File(g, "AssassinsCreedIIGame.exe")));
+                File exe = new File(g, "AssassinsCreedIIGame.exe");
+                String hash = GameImporter.sha256(exe);
+                boolean ok = marker || GameImporter.EXE_SHA256.equals(hash) || GameImporter.GOG_EXE_SHA256.equals(hash);
                 d = ok ? S.f(R.string.ready_detail, dirSize(g) / 1e9)
                        : S.t(R.string.exe_wrong);
                 final boolean fok = ok; final String fd = d;
